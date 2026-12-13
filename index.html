@@ -1,158 +1,206 @@
-<!DOCTYPE html>
-<p lang="en" xmlns="http://www.w3.org/1999/html">
+<!doctype html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="author" content="Francis Victa">
-    <meta name="description" content="A short high-low probability game, created for fun.">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <title>High-Low Game</title>
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous">
-    <link rel="stylesheet" href="assets/css/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="Francis Victa">
+  <meta name="description" content="Golden Saucer: a high-low card game with a survival twist. Win 100,000 credits to get home, and keep you and your friend fed.">
+  <meta name="theme-color" content="#120c22">
+  <title>Golden Saucer · High-Low</title>
+  <link rel="icon" href="assets/art/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/art/icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/app.css">
 </head>
-
-
 <body>
+  <div class="bg" id="bg" aria-hidden="true"></div>
+  <div class="dust" aria-hidden="true"></div>
+  <div class="app">
 
-<div>
-    <div id = "main" class="jumbotron container border border-warning">
-        <h1>Welcome to Golden Saucer Island!</h1>
-        <p>
-            <button onclick="restartGame()" id="start" class="btn btn-warning btn-lg">Start Game</button><br>
-            <button type="button" class="btn btn-secondary btn-sm" data-toggle="modal" data-target="#rulesModal">
-                How to Play</button><br>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="easyModeButton()" id="noobBtn">Noob Mode</button>
-        </p>
+    <!-- TITLE -->
+    <section class="screen title" id="title">
+      <div class="logo">
+        <p class="kicker">Welcome to</p>
+        <h1>Golden<br>Saucer</h1>
+        <p class="kicker">Island casino</p>
+      </div>
+      <div class="glass story">
+        <p>You and your best friend were sightseeing on Golden Saucer Island when a thief took everything you own.</p>
+        <p>All you have left is <b>500 credits</b>. The only way home: win <b>100,000</b> at the casino, and keep you both fed while you do it.</p>
+      </div>
+      <button class="btn gold" id="startBtn">Start game</button>
+      <button class="btn ghost" data-open="rules">How to play</button>
+      <label class="switch">
+        <input type="checkbox" id="oddsToggle">
+        <span class="track"><i></i></span>
+        <span>Odds helper <small>(the old Noob Mode)</small></span>
+      </label>
+      <p class="stats" id="titleStats"></p>
+      <footer class="foot">Made by <a href="https://www.francisvicta.com" target="_blank" rel="noopener">Francis Victa ↗</a> · since 2020</footer>
+    </section>
+
+    <!-- GAME -->
+    <section class="screen game" id="game" hidden>
+      <header class="topbar">
+        <button class="icon-btn" data-open="menu" aria-label="Menu">☰</button>
+        <span class="chip" id="where">Main Lounge</span>
+        <button class="icon-btn" id="sound" aria-label="Sound on" aria-pressed="true">🔊</button>
+      </header>
+
+      <div class="credits">
+        <small>Credits</small>
+        <b id="credits">500</b>
+        <div class="goal"><i id="goalBar"></i></div>
+        <small class="goal-label"><span id="goalPct">0%</span> of the 100,000 you need to get home</small>
+      </div>
+
+      <div class="hp-row">
+        <div class="hp" id="hpYou">
+          <span class="who"><span class="face" aria-hidden="true">🙂</span>You</span>
+          <span class="bar" aria-hidden="true"></span>
+          <b class="hp-num">6</b>
+        </div>
+        <div class="hp" id="hpFriend">
+          <span class="who"><span class="face" aria-hidden="true">😊</span>Friend</span>
+          <span class="bar" aria-hidden="true"></span>
+          <b class="hp-num">5</b>
+        </div>
+      </div>
+
+      <div class="table">
+        <div class="seat">
+          <small id="dealerLabel">Dealer</small>
+          <div class="card" id="dealerCard"><span class="n"></span><span class="s">♦</span></div>
+        </div>
+        <span class="vs">vs</span>
+        <div class="seat">
+          <small>You</small>
+          <div class="card flip" id="playerCard">
+            <div class="cface front"><span class="n"></span><span class="s">♠</span></div>
+            <div class="cface back"><span>?</span></div>
+          </div>
+        </div>
+        <div class="result" id="result" aria-live="polite"></div>
+      </div>
+
+      <div class="bubble" id="bubble" aria-live="polite"><span class="face" aria-hidden="true">😊</span><p id="say">Higher or lower than the dealer? Choose your bet.</p></div>
+
+      <div class="odds" id="odds" hidden>
+        <span>Higher <b id="oddHigh">0%</b></span>
+        <span>Lower <b id="oddLow">0%</b></span>
+        <span>Tie <b id="oddTie">0%</b></span>
+      </div>
+
+      <div class="bet">
+        <div class="bet-top">
+          <small>Your bet</small>
+          <b id="betAmt">250</b>
+          <small id="betRange">250 to 2,500</small>
+        </div>
+        <input type="range" id="betSlider" min="250" max="2500" step="50" value="250" aria-label="Bet amount">
+        <div class="chips">
+          <button class="chip-btn" data-chip="min">Min</button>
+          <button class="chip-btn" data-chip="half">Middle</button>
+          <button class="chip-btn" data-chip="max">Max</button>
+        </div>
+        <div class="play">
+          <button class="btn hl hi" id="betHigh">▲ Higher</button>
+          <button class="btn hl lo" id="betLow">▼ Lower</button>
+        </div>
+      </div>
+
+      <button class="btn gold-outline" id="lounge" hidden>✦ Enter the High Rollers Lounge</button>
+
+      <div class="section-title"><span id="foodTitle">Snack bar</span><small id="foodSub">Every bet makes you both hungrier</small></div>
+      <div class="menu-row" id="food"></div>
+
+      <div class="section-title"><span>The deck</span><small>Cards left · each number comes twice</small></div>
+      <div class="deck" id="deck"></div>
+      <div class="pad"></div>
+    </section>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <div class="doors" id="doors" hidden aria-hidden="true">
+      <div class="door l"></div>
+      <div class="door r"></div>
+      <p class="dline top">High Rollers</p>
+      <div class="seal">✦</div>
+      <p class="dline bottom">Lounge</p>
     </div>
-</div>
 
-<div class="container row">
+    <section class="victory" id="victory" hidden aria-labelledby="vHead">
+      <canvas id="confetti" aria-hidden="true"></canvas>
+      <div class="v-inner">
+        <div class="v-hero">
+          <div class="v-rays" aria-hidden="true"></div>
+          <img class="v-trophy" src="assets/art/winner.webp" alt="">
+        </div>
+        <p class="v-kicker" id="vTrips">First trip home!</p>
+        <h2 id="vHead">You made it home!</h2>
+        <p class="v-story">Two tickets on the first flight out. On the way to the airport you stop at a takoyaki stall,
+          and you both eat in happy silence as the island lights fade behind you.</p>
 
-    <div class="container col-lg-6 col-md-6">
+        <div class="v-credits"><small>Final credits</small><b id="vCredits">0</b></div>
 
-        <div id="story" class="container rounded col-lg-12 col-md-12 border border-warning"><b><u>THE STORY</u></b>
-            <p>You and your best friend went on an expensive trip to Golden Saucer Island, which is currently the most popular and exciting tourist destination.
-            While walking along a huge pyramid-like structure made of diamonds, you and your friend decided to stop for a short break.</p>
-            <p>Unfortunately, you were so distracted by the sights that a thief had stolen all your belongings! There was no trace of him whatsoever.
-            It was like nothing ever happened, except that all your belongings are gone. All you know is that you have 500 credits left in your pocket.</p>
-            <p>Your only hope is to play at the Golden Saucer Casino and win back a large amount of money to get home safely! Your friend's only hope is you. Good luck!</p>
-            <p><b>TO WIN: </b>Earn 100,000 Credits from the Casino to buy your way back!</p>
-            <b>Click "Start Game" to start!</b><br>
-            <b>Click "How to Play" for the rules!</b>
+        <div class="v-stats">
+          <div><b id="vRounds">0</b><small>rounds</small></div>
+          <div><b id="vRate">0%</b><small>bets won</small></div>
+          <div><b id="vStreak">0</b><small>best streak</small></div>
+          <div><b id="vMeals">0</b><small>meals bought</small></div>
         </div>
 
-        <div id="health" class="rounded border border-warning">
-            <h5><img class="" src="assets/images/health.jpg" alt="" style="width:20px;height:20px"> HEALTH (max: 10)</h5>
-            Player: <b id="playerHealth"></b><br>
-            Friend: <b id="friendHealth"></b>
+        <div class="v-album">
+          <div class="v-ring" id="vRing"><b id="vPct">0%</b><small>album</small></div>
+          <div class="v-album-text">
+            <h3>Sticker album</h3>
+            <p id="vHave">0 of 8 stickers</p>
+            <small id="vMissing"></small>
+          </div>
         </div>
+        <div class="v-stickers" id="vStickers"></div>
 
-        <div id="casino" class="rounded border border-warning">
-            <p id="showNumber"></p>
-            <p>Credits: <b id="userCredits"></b></p>
+        <button class="btn gold" id="vAgain">Play again</button>
+        <button class="btn ghost" id="vTitle">Back to title</button>
+      </div>
+    </section>
 
-            <input class="form-control" type="number" id="bet" placeholder="Enter bet amount.."><br>
-            <button class="btn btn-warning" onclick="betHigh()">Bet HIGH!</button>
-            <button class="btn btn-warning" onclick="betLow()">Bet LOW!</button>
-
-            <p id="randomNumber"></p>
-
-            <p id="usedNumbers"></p>
-        </div>
-        
+    <div class="unlock" id="unlock" hidden role="alert">
+      <div class="unlock-card">
+        <div class="rays" aria-hidden="true"></div>
+        <div class="sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="unlock-kicker">Unlocked</p>
+        <h2>High Rollers Lounge</h2>
+        <p class="unlock-sub">You hit 10,000 credits. Bigger bets and fancier food are waiting upstairs.</p>
+        <button class="btn gold" id="unlockGo">Take me there</button>
+        <small>Tap anywhere to keep playing here</small>
+      </div>
     </div>
 
-    <div class="container col-lg-6 col-md-6">
-        <div id="foodOptions" class="rounded border border-warning">
-            <h5>OVERPRICED FOOD MENU</h5><br>
-            <p>
-                <img id="foodimg1" class="img-fluid rounded float-left menu-item" src="./assets/images/menu-takoyaki.png">
-                <b id="food1"></b><br>
-                <button class="btn btn-secondary" onclick="buyFood1Player()">Buy for yourself!</button><br>
-                <button class="btn btn-secondary" onclick="buyFood1Friend()">Buy for friend!</button><br><br>
-            </p>
-            <p>
-                <img id="foodimg2" class="img-fluid rounded float-left menu-item" src="./assets/images/menu-cheeseburger.png">
-                <b id="food2"></b><br>
-                <button class="btn btn-secondary" onclick="buyFood2Player()">Buy for yourself!</button><br>
-                <button class="btn btn-secondary" onclick="buyFood2Friend()">Buy for friend!</button><br><br>
-            </p>
-            <p>
-                <img id="foodimg3" class="img-fluid rounded float-left menu-item" src="./assets/images/menu-tempura.png">
-                <b id="food3"></b><br>
-                <button class="btn btn-secondary" onclick="buyFood3Player()">Buy for yourself!</button><br>
-                <button class="btn btn-secondary" onclick="buyFood3Friend()">Buy for friend!</button><br><br>
-            </p>
-        </div>
-        
-        <div id="easyMode" class="container rounded col-lg-12 col-md-12">
-            <b><u>NOOB MODE</u></b>
-            <p id="easyProb"></p>
-        </div>
+    <!-- SHEETS -->
+    <div class="sheet-wrap" id="sheet" hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <button class="close" data-close aria-label="Close">✕</button>
+        <div id="sheetBody"></div>
+      </div>
     </div>
+  </div>
 
-</div>
-
-<div id="bonus" class="container">
-    <u>COLLECTIBLES</u><br>
-    <span id="winner"></span>
-    <span id="highroller"></span>
-    <span id="sushi"></span>
-    <span id="steak"></span>
-    <span id="escargot"></span>
-    <span id="tempura"></span>
-    <span id="cheeseburger"></span>
-    <span id="takoyaki"></span>
-</div>
-
-<div id="rules" class="container"></div>
-
-<div class="footer">
-    <span>Created by Francis Victa, 2018</span>
-</div>
-
-
-<!-- Modal -->
-<div class="modal fade" id="rulesModal" tabindex="-1" role="dialog" aria-labelledby="modal-title" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="modal-title">RULES</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <h3>BET HIGH <small class="text-muted">if you think you can get a higher number than the dealer.</small></h3>
-                <h3>BET LOW <small class="text-muted">if you think you can get a lower number than the dealer.</small></h3>
-                <br>Dealer will deal numbers one at a time from a deck of 26 numbers. The deck consists of numbers from 1-13, each number appearing twice.
-                <br><br>Once the dealer has dealt a number, you have to place a bet and decide whether the number you'll draw is higher or lower than his number.
-                <br><br>Enter amount of credits to bet, and click on 'Bet HIGH' or 'Bet LOW' to reveal the number you have drawn.
-                <br><br>If you bet correctly, then you double your money. If you bet wrong, you lose. If you draw the same number as the dealer, you lose because the house always wins.
-                <br><br>Note that each number only appears twice in the deck, so once you or the dealer has drawn a card, the deck also gets smaller. You can use
-                this to your advantage.
-                <br><br><b>DECK INCLUDES:</b> 1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13
-                <br><br><b>HEALTH:</b> In addition to making money, you'll have to watch after you and your friend's health. Once you or your friend's health reaches 0, you lose.
-                <br><br>Every bet makes you lose 1 Health each (because you and your friend gets hungry). If you lose a bet, you lose 2 Health each because of the added stress.
-                <br><br><b>HIGH ROLLERS LOUNGE:</b> Once you have enough credits, you can enter the High Rollers Lounge and bet more money, giving you the ability to reach 100,000 credits faster.
-                <br><br>Just be warned, once you enter, everything else gets more expensive. And there is no turning back!
-                <br><br><b>YOU LOSE IF:</b>
-                <br> 1) You run out of credits
-                <br> 2) You or your friend runs out of Health
-                <br><br><b>YOU WIN IF:</b> You get 100,000 credits!
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-            </div>
-        </div>
+  <template id="tpl-rules">
+    <h2 id="sheetTitle">How to play</h2>
+    <div class="rules">
+      <p>The dealer turns over a card. Bet whether <b>your</b> card will be <b>higher</b> or <b>lower</b>. Win and you double your bet. A tie loses: the house always wins.</p>
+      <p>The deck has 26 cards, the numbers 1 to 13, each twice. Used cards stay out until the deck is reshuffled, so <b>keep track</b>: it is your edge.</p>
+      <p><b>Hunger.</b> Every bet costs you and your friend 1 health each. A lost bet costs 2 (the stress). Buy food at the snack bar. If either of you reaches 0, it's over.</p>
+      <p><b>High Rollers Lounge.</b> At 10,000 credits you can move up: bets of 2,500 to 25,000, but pricier food and no way back.</p>
+      <p><b>You win</b> at 100,000 credits. <b>You lose</b> if you run out of credits or health.</p>
     </div>
-</div>
+    <button class="btn gold" data-close>Got it</button>
+  </template>
 
-
-<script src="assets/js/javascript.js"></script>
-<script src="https://code.jquery.com/jquery-3.1.1.js"></script>
-<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js" integrity="sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49" crossorigin="anonymous"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js" integrity="sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy" crossorigin="anonymous"></script>
+  <script src="assets/js/app.js"></script>
 </body>
-
 </html>
